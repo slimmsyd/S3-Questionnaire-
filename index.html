@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STREETECONOMICS® — “THE QUESTIONNAIRE”</title>
+<meta name="description" content="A community intake questionnaire for StreetEconomics.">
+<link rel="preload" href="assets/CHASEBG.webp" as="image" media="(min-width:641px)">
+<link rel="preload" href="assets/MobileImage.jpg" as="image" media="(max-width:640px)">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #F4F2EC; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #1C50DE;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: #1C50DE; color: #F4F2EC; }
+  ::placeholder { color: rgba(28, 80, 222, 0.35); }
+
+  #bg {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 42%; z-index: 0;
+  }
+  @media (max-width: 640px) { #bg { object-position: center; } }
+  #veil {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    background: #F4F2EC; z-index: 1; pointer-events: none;
+    opacity: 0; transition: opacity 600ms ease;
+  }
+
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 16px; padding: 22px 28px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em;
+  }
+
+  main { position: relative; z-index: 10; box-sizing: border-box; }
+  .corner { position: absolute; top: 74px; font-size: 12px; font-weight: 700; }
+
+  h1.display {
+    margin: 0; font-size: clamp(42px, 7.5vw, 94px); line-height: 0.96;
+    letter-spacing: -0.01em; font-weight: 700;
+  }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; }
+  .meta { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; }
+  .micro { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; opacity: 0.7; }
+
+  .btn {
+    appearance: none; border: 1px solid #1C50DE; background: #1C50DE; color: #F4F2EC;
+    font-family: inherit; font-weight: 700; letter-spacing: 0.18em; cursor: pointer;
+    border-radius: 0; transition: background 120ms ease, color 120ms ease;
+    display: inline-flex; align-items: center; gap: 18px;
+  }
+  .btn:hover { background: transparent; color: #1C50DE; }
+  .btn:disabled { opacity: 0.55; cursor: progress; }
+  .btn.ghost { background: transparent; color: #1C50DE; }
+  .btn.ghost:hover { background: rgba(28, 80, 222, 0.08); color: #1C50DE; }
+
+  h2.qheading {
+    margin: 0; font-size: clamp(24px, 3.6vw, 42px); line-height: 1.1;
+    font-weight: 700; letter-spacing: -0.005em; max-width: 820px;
+  }
+  .qnote { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; opacity: 0.6; }
+
+  textarea, input.field {
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid #1C50DE;
+    color: #1C50DE; font-family: inherit; outline: none; border-radius: 0;
+  }
+  textarea {
+    font-size: clamp(18px, 2.2vw, 24px); line-height: 1.45; padding: 8px 0 14px; resize: none;
+  }
+  input.field { font-size: clamp(18px, 2.2vw, 24px); padding: 8px 0 14px; }
+  input.field.small { font-size: clamp(16px, 1.8vw, 20px); padding: 8px 0 12px; }
+  textarea:focus, input.field:focus { box-shadow: 0 1px 0 #1C50DE; }
+
+  .opt {
+    appearance: none; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; width: 100%; padding: 17px 20px; border: 1px solid #1C50DE;
+    background: transparent; color: #1C50DE; font-family: inherit; font-size: 13px;
+    font-weight: 700; letter-spacing: 0.14em; text-align: left; cursor: pointer;
+    border-radius: 0; transition: background 120ms ease, color 120ms ease;
+  }
+  .opt:hover { background: rgba(28, 80, 222, 0.08); }
+  .opt.sel { background: #1C50DE; color: #F4F2EC; }
+  .opt.sel:hover { background: #1C50DE; }
+  .opt .lead { display: flex; gap: 16px; align-items: baseline; }
+  .opt .prefix { font-size: 11px; opacity: 0.65; }
+  .opt.sel .prefix { opacity: 0.85; }
+
+  footer.bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(244, 242, 236, 0.94); border-top: 1px solid #1C50DE;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .track { height: 7px; border-bottom: 1px solid #1C50DE; }
+  .fill {
+    height: 100%; width: 0%;
+    background: repeating-linear-gradient(-45deg, #1C50DE 0 8px, transparent 8px 16px);
+    transition: width 300ms ease;
+  }
+  .controls {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 28px;
+  }
+  .hint { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; opacity: 0.75; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #veil, .fill, .btn, .opt { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <picture>
+    <source media="(max-width:640px)" srcset="assets/MobileImage.jpg">
+    <img id="bg" src="assets/CHASEBG.webp" alt="">
+  </picture>
+  <div id="veil"></div>
+  <header>
+    <div>STREETECONOMICS®</div>
+    <div id="headerRight">“QUESTIONNAIRE” — c. 2026</div>
+  </header>
+  <div id="app"></div>
+
+<script src="assets/motion.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ===== Config: point this at your n8n production webhook =====
+  var WEBHOOK_URL = "/api/submit"; // Vercel serverless function (same origin) -> Notion
+  var STORAGE_KEY = "se_questionnaire_v1";
+
+  // ===== Data model (mirrors the prototype) =====
+  function data() {
+    return [
+      { n: "01", title: "YOU", qs: [
+        { id: "why", t: "textarea", label: "WHY DID YOU JOIN THIS COMMUNITY?", req: true },
+        { id: "where", t: "radio", label: "WHERE ARE YOU RIGHT NOW?",
+          opts: ["RUNNING A BUSINESS", "BUILDING ONE RIGHT NOW", "PLANNING TO START", "HERE TO LEARN"],
+          extra: { label: "WHAT ARE YOU BUILDING RIGHT NOW? — OPTIONAL", ph: "“IN YOUR OWN WORDS.”" } }
+      ]},
+      { n: "02", title: "YOUR WORLD", qs: [
+        { id: "building", t: "textarea", label: "WHAT ARE YOU BUILDING OR WORKING ON?" },
+        { id: "industry", t: "radio", label: "WHAT INDUSTRY OR SPACE?",
+          opts: ["E-COMMERCE / RETAIL", "CONTENT / MEDIA", "AGENCY / SERVICES", "TECH / SOFTWARE", "REAL ESTATE", "FINANCE / TRADING", "HEALTH / FITNESS", "FOOD & BEVERAGE", "OTHER"],
+          extra: { label: "NOT LISTED? — TYPE YOUR OWN", ph: "“YOUR INDUSTRY.”" } },
+        { id: "time", t: "textarea", label: "WHAT'S EATING MOST OF YOUR TIME RIGHT NOW?" },
+        { id: "bottleneck", t: "textarea", label: "WHAT'S THE ONE THING YOU WISH YOU COULD HAND OFF OR AUTOMATE?", req: true, note: "THE BOTTLENECK" }
+      ]},
+      { n: "03", title: "TOOLS", qs: [
+        { id: "ai", t: "radio", label: "DO YOU USE AI TODAY?", opts: ["YES", "NO"] },
+        { id: "ai_tools", t: "multi", label: "WHICH TOOLS?", note: "TAP ALL THAT APPLY",
+          opts: ["CHATGPT", "CLAUDE", "GEMINI", "MIDJOURNEY", "PERPLEXITY", "COPILOT", "OTHER"], dep: "ai", val: "YES",
+          extra: { label: "WHICH OTHER TOOL? — NAME IT", ph: "“YOUR TOOL.”" }, extraWhen: "OTHER" },
+        { id: "ai_use", t: "textarea", label: "WHAT DO YOU USE IT FOR?", dep: "ai", val: "YES" },
+        { id: "ai_pay", t: "radio", label: "PAYING OR FREE TIER?", opts: ["PAYING", "FREE TIER"], dep: "ai", val: "YES" },
+        { id: "ai_stop", t: "textarea", label: "WHAT'S STOPPED YOU SO FAR?", dep: "ai", val: "NO" },
+        { id: "ai_stance", t: "radio", label: "CURIOUS OR SKEPTICAL?", opts: ["CURIOUS", "SKEPTICAL"], dep: "ai", val: "NO" },
+        { id: "ai_wish", t: "textarea", label: "ONE THING YOU'D WANT IT TO DO FOR YOU?", dep: "ai", val: "NO" }
+      ]},
+      { n: "04", title: "CONTENT", qs: [
+        { id: "content", t: "radio", label: "DO YOU CREATE CONTENT?", opts: ["YES", "NO"] },
+        { id: "dist", t: "multi", label: "WHERE DO YOU DISTRIBUTE?", note: "TAP ALL THAT APPLY",
+          opts: ["INSTAGRAM", "TIKTOK", "YOUTUBE", "X / TWITTER", "LINKEDIN", "NEWSLETTER", "PODCAST", "OTHER"], dep: "content", val: "YES" },
+        { id: "hardest", t: "textarea", label: "HARDEST PART OF IT?", dep: "content", val: "YES" },
+        { id: "start", t: "radio", label: "WANT TO START?", opts: ["YES", "MAYBE", "NO"], dep: "content", val: "NO" }
+      ]},
+      { n: "05", title: "BEFORE YOU GO", qs: [
+        { id: "tried", t: "textarea", label: "WHAT HAVE YOU ALREADY TRIED THAT DIDN'T WORK?" },
+        { id: "solve", t: "radio", label: "IF WE SOLVED ONE BOTTLENECK FOR YOU, WOULD YOU RATHER —",
+          opts: ["LEARN TO DO IT MYSELF", "HAVE SOMEONE BUILD IT FOR ME", "NOT SURE YET"] },
+        { id: "email", t: "email", label: "WANT THE RESULTS AND A SEAT AT THE SOLUTION WEBINAR?", note: "LEAVE YOUR EMAIL — OPTIONAL" },
+        { id: "discord", t: "text", label: "YOUR DISCORD TAG?", note: "SO WE CAN FIND YOU — OPTIONAL", ph: "@YOURHANDLE" }
+      ]}
+    ];
+  }
+
+  // ===== State =====
+  var state = { phase: "intro", step: 0, answers: {}, attempted: false, respNo: "", submitting: false, error: "", dir: 1, enter: false };
+
+  function reduceMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function M() { return window.Motion; }
+
+  // ===== Persistence =====
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers })); } catch (e) {}
+  }
+  function rehydrate() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { var saved = JSON.parse(raw); if (saved && saved.answers) state.answers = saved.answers; }
+    } catch (e) {}
+  }
+  function clearStore() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+
+  // ===== Derived =====
+  function visibleSections() {
+    return data()
+      .map(function (sec) {
+        return { n: sec.n, title: sec.title, qs: sec.qs.filter(function (q) { return !q.dep || state.answers[q.dep] === q.val; }) };
+      })
+      .filter(function (sec) { return sec.qs.length > 0; });
+  }
+  function flat() {
+    var out = [];
+    visibleSections().forEach(function (sec) { sec.qs.forEach(function (q) { out.push({ q: q, sec: sec }); }); });
+    return out;
+  }
+  function isEmpty(q) {
+    var v = state.answers[q.id];
+    if (q.t === "multi") return !v || v.length === 0;
+    return !v || !String(v).trim();
+  }
+  function isOptSelected(q, opt) {
+    var v = state.answers[q.id];
+    if (q.t === "multi") return Array.isArray(v) && v.indexOf(opt) >= 0;
+    return v === opt;
+  }
+  function isValidEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s).trim()); }
+
+  // ===== Actions =====
+  function setAnswer(id, val) { state.answers[id] = val; state.attempted = false; persist(); }
+
+  function pick(q, opt) {
+    if (q.t === "multi") {
+      var cur = state.answers[q.id] || [];
+      var idx = cur.indexOf(opt);
+      state.answers[q.id] = idx >= 0 ? cur.filter(function (x) { return x !== opt; }) : cur.concat([opt]);
+      state.attempted = false; persist(); render();
+    } else {
+      var changed = state.answers[q.id] !== opt && !q.extra;
+      state.answers[q.id] = opt; state.attempted = false; persist(); render();
+      if (changed && state.phase === "form") {
+        setTimeout(function () { if (state.phase === "form") next(); }, 320);
+      }
+    }
+  }
+
+  function go(mutator, dir) {
+    state.dir = dir;
+    var cur = document.getElementById("qblock");
+    var swap = function () { mutator(); state.enter = true; render(); window.scrollTo(0, 0); };
+    if (reduceMotion() || !M() || !cur) { swap(); return; }
+    var anim = M().animate(cur, { opacity: [1, 0], y: [0, dir > 0 ? -16 : 16] }, { duration: 0.2, ease: [0.4, 0, 1, 1] });
+    var done = anim && anim.finished ? anim.finished : null;
+    if (done && done.then) done.then(swap); else setTimeout(swap, 200);
+  }
+
+  function next() {
+    var list = flat();
+    var i = Math.min(state.step, list.length - 1);
+    var cur = list[i];
+    if (cur && cur.q.req && isEmpty(cur.q)) { state.attempted = true; render(); return; }
+    if (i >= list.length - 1) { finish(); return; }
+    go(function () { state.step = i + 1; state.attempted = false; }, 1);
+  }
+
+  function back() {
+    if (state.step === 0) { state.phase = "intro"; state.attempted = false; state.enter = true; render(); window.scrollTo(0, 0); return; }
+    go(function () { state.step = state.step - 1; state.attempted = false; }, -1);
+  }
+
+  function finish() {
+    state.submitting = true; state.error = ""; render();
+    submit().then(function (serverNo) {
+      state.respNo = serverNo || ("RESPONSE № " + String(Math.floor(1000 + Math.random() * 9000)));
+      state.phase = "done"; state.submitting = false; clearStore(); render(); window.scrollTo(0, 0);
+    }).catch(function () {
+      // Submission failed — keep the user on the form, surface a hint, let them retry.
+      state.submitting = false; state.error = "✱ COULDN'T SEND — CHECK CONNECTION & RETRY"; render();
+    });
+  }
+
+  function submit() {
+    var payload = {
+      submittedAt: new Date().toISOString(),
+      answers: state.answers,
+      userAgent: navigator.userAgent
+    };
+    if (!WEBHOOK_URL) { return Promise.resolve(""); } // no endpoint configured yet -> client-side resp №
+    return fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("bad status " + res.status);
+      return res.json().catch(function () { return {}; });
+    }).then(function (json) {
+      return json && json.respNo ? json.respNo : "";
+    });
+  }
+
+  function start() { state.phase = "form"; state.step = 0; state.attempted = false; state.dir = 1; state.enter = true; render(); window.scrollTo(0, 0); }
+  function restart() { state.phase = "intro"; state.step = 0; state.answers = {}; state.attempted = false; state.respNo = ""; state.error = ""; clearStore(); render(); window.scrollTo(0, 0); }
+
+  // ===== Rendering helpers =====
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "style") node.setAttribute("style", attrs[k]);
+      else if (k === "class") node.className = attrs[k];
+      else if (k === "html") node.innerHTML = attrs[k];
+      else if (k.indexOf("on") === 0 && typeof attrs[k] === "function") node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c == null) return;
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+
+  function qNumLabel(idx) { return "Q." + String(idx + 1).padStart(2, "0"); }
+
+  function renderQuestion(q, idx) {
+    var raw = state.answers[q.id];
+    var blocks = [];
+
+    blocks.push(el("div", { style: "display:flex;gap:18px;align-items:baseline;font-size:12px;font-weight:700;letter-spacing:0.18em" }, [
+      el("span", null, [qNumLabel(idx)]),
+      el("span", { style: "opacity:0.75" }, [q.req ? "✱ REQUIRED" : ""])
+    ]));
+
+    blocks.push(el("h2", { class: "qheading" }, ["“" + q.label + "”"]));
+
+    if (q.note) blocks.push(el("div", { class: "qnote" }, ["[ " + q.note + " ]"]));
+
+    var onKeyDown = function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); next(); }
+    };
+
+    if (q.t === "textarea") {
+      blocks.push(el("textarea", {
+        rows: "3", placeholder: q.ph || "“TYPE YOUR ANSWER HERE.”",
+        oninput: function (e) { setAnswer(q.id, e.target.value); },
+        onkeydown: onKeyDown
+      }, [])).lastChild;
+      blocks[blocks.length - 1].value = raw || "";
+    } else if (q.t === "text" || q.t === "email") {
+      var input = el("input", {
+        class: "field", type: q.t === "email" ? "email" : "text",
+        placeholder: q.ph || (q.t === "email" ? "NAME@DOMAIN.COM" : "“TYPE YOUR ANSWER HERE.”"),
+        oninput: function (e) { setAnswer(q.id, e.target.value); },
+        onkeydown: onKeyDown
+      }, []);
+      input.value = raw || "";
+      blocks.push(input);
+    } else if (q.t === "radio" || q.t === "multi") {
+      var grid = el("div", { style: "display:grid;gap:10px;max-width:680px;margin-top:6px" }, []);
+      (q.opts || []).forEach(function (o, i) {
+        var sel = q.t === "multi" ? (Array.isArray(raw) && raw.indexOf(o) >= 0) : raw === o;
+        var prefix = q.t === "multi" ? (sel ? "■" : "□") : "( " + String.fromCharCode(65 + i) + " )";
+        grid.appendChild(el("button", {
+          class: "opt" + (sel ? " sel" : ""), type: "button",
+          onclick: function () { pick(q, o); }
+        }, [
+          el("span", { class: "lead" }, [ el("span", { class: "prefix" }, [prefix]), el("span", null, [o]) ]),
+          el("span", { style: "font-size:13px" }, [sel ? "✕" : ""])
+        ]));
+      });
+      blocks.push(grid);
+    }
+
+    var showExtra = q.extra && (!q.extraWhen || isOptSelected(q, q.extraWhen));
+    if (showExtra) {
+      var extraInput = el("input", {
+        class: "field small", type: "text", placeholder: q.extra.ph,
+        oninput: function (e) { setAnswer(q.id + "_extra", e.target.value); },
+        onkeydown: onKeyDown
+      }, []);
+      extraInput.value = state.answers[q.id + "_extra"] || "";
+      blocks.push(el("div", { style: "max-width:680px;margin-top:10px;display:flex;flex-direction:column;gap:10px" }, [
+        el("div", { class: "qnote" }, ["[ " + q.extra.label + " ]"]),
+        extraInput
+      ]));
+    }
+
+    return el("div", { id: "qblock", style: "display:flex;flex-direction:column;gap:22px" }, blocks);
+  }
+
+  function autofocusFirstField() {
+    var f = document.querySelector("textarea, input.field");
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+  }
+
+  // ===== Screens =====
+  function render() {
+    var app = document.getElementById("app");
+    app.innerHTML = "";
+    document.getElementById("veil").style.opacity = state.phase === "intro" ? "0" : "0.91";
+
+    var headerRight = document.getElementById("headerRight");
+    var list = flat();
+    var total = list.length;
+
+    if (state.phase === "intro") {
+      headerRight.textContent = "“QUESTIONNAIRE” — c. 2026";
+      app.appendChild(renderIntro());
+    } else if (state.phase === "done") {
+      headerRight.textContent = "“COMPLETE”";
+      app.appendChild(renderDone());
+    } else {
+      var i = Math.min(state.step, total - 1);
+      headerRight.textContent = String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+      app.appendChild(renderForm(i, list, total));
+    }
+  }
+
+  function renderIntro() {
+    var main = el("main", { style: "min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:110px 28px 92px" }, [
+      el("span", { class: "corner", style: "left:28px" }, ["✕"]),
+      el("span", { class: "corner", style: "right:28px" }, ["✕"]),
+      el("div", { style: "display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:36px" }, [
+        el("div", { style: "max-width:780px" }, [
+          el("div", { class: "eyebrow", style: "margin-bottom:20px" }, ["SECTION 00 — “INTRODUCTION”"]),
+          el("h1", { class: "display", style: "text-wrap:balance" }, ["“THE QUESTIONNAIRE”"]),
+          el("p", { class: "meta", style: "margin:24px 0 0" }, ["APPROX. 13 QUESTIONS — 4 MIN — c. 2026"])
+        ]),
+        el("button", { class: "btn", style: "font-size:14px;padding:18px 34px", onclick: start }, [
+          "START ", el("span", null, ["→"])
+        ])
+      ]),
+      el("div", { style: "margin-top:64px;border-top:1px solid #1C50DE;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px" }, [
+        el("span", { class: "micro" }, ["FOR COMMUNITY PURPOSES ONLY™"]),
+        el("span", { class: "micro" }, ["GLOBAL"])
+      ])
+    ]);
+    return main;
+  }
+
+  function renderForm(i, list, total) {
+    var cur = list[i];
+    var sec = cur.sec;
+
+    var section = el("section", { style: "display:flex;flex-direction:column;gap:48px" }, [
+      el("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #1C50DE;padding-top:14px;font-size:12px;font-weight:700;letter-spacing:0.18em" }, [
+        el("span", null, ["SECTION " + sec.n]),
+        el("span", null, ["“" + sec.title + "”"])
+      ]),
+      el("div", { style: "display:flex;flex-direction:column;gap:80px" }, [ renderQuestion(cur.q, i) ])
+    ]);
+
+    var main = el("main", { style: "padding:120px 28px 200px;max-width:940px;margin:0 auto" }, [
+      el("div", { style: "display:flex;flex-direction:column;gap:110px" }, [ section ])
+    ]);
+
+    // Footer bar
+    var progress = Math.round(((i + 1) / total) * 100) + "%";
+    var nextLabel = i >= total - 1 ? (state.submitting ? "SENDING…" : "SUBMIT →") : "NEXT →";
+    var hint;
+    if (state.error) hint = state.error;
+    else if (state.attempted) hint = "✱ REQUIRED — ANSWER TO CONTINUE";
+    else if (cur.q.t === "radio") hint = "SELECT ONE";
+    else if (cur.q.t === "multi") hint = "TAP ALL THAT APPLY";
+    else hint = "ENTER ↵ TO CONTINUE";
+
+    var nextBtn = el("button", {
+      class: "btn", style: "font-size:12px;padding:13px 26px",
+      onclick: next
+    }, [nextLabel]);
+    if (state.submitting) nextBtn.disabled = true;
+
+    var footer = el("footer", { class: "bar" }, [
+      el("div", { class: "track" }, [ el("div", { class: "fill", style: "width:" + progress }, []) ]),
+      el("div", { class: "controls" }, [
+        el("button", { class: "btn ghost", style: "font-size:12px;padding:13px 22px", onclick: back }, ["← BACK"]),
+        el("span", { class: "hint" }, [hint]),
+        nextBtn
+      ])
+    ]);
+
+    var wrap = el("div", null, [main, footer]);
+    setTimeout(autofocusFirstField, 0);
+    if (state.enter) {
+      state.enter = false;
+      requestAnimationFrame(function () {
+        var qb = document.getElementById("qblock");
+        if (!qb || reduceMotion() || !M()) return;
+        M().animate(qb, { opacity: [0, 1], y: [state.dir >= 0 ? 14 : -14, 0] }, { duration: 0.42, ease: [0.16, 1, 0.3, 1] });
+        var opts = qb.querySelectorAll(".opt");
+        if (opts.length) M().animate(opts, { opacity: [0, 1], y: [8, 0] }, { delay: M().stagger(0.04), duration: 0.34, ease: [0.16, 1, 0.3, 1] });
+      });
+    }
+    return wrap;
+  }
+
+  function renderDone() {
+    var email = (state.answers.email || "").trim();
+    var doneMeta = state.respNo + (email && isValidEmail(email) ? " — RESULTS TO " + email.toUpperCase() : " — RECORDED");
+
+    return el("main", { style: "min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 28px;max-width:940px;margin:0 auto;position:relative" }, [
+      el("div", { class: "meta", style: "margin-bottom:22px" }, [doneMeta]),
+      el("h1", { class: "display" }, ["“THANK YOU.”"]),
+      el("p", { style: "margin:26px 0 0;font-size:13px;font-weight:700;letter-spacing:0.18em;line-height:1.8;max-width:560px" }, [
+        "YOUR ANSWERS WILL SHAPE WHAT GETS BUILT NEXT. SEAT DETAILS FOR THE SOLUTION WEBINAR TO FOLLOW."
+      ]),
+      el("div", { style: "margin-top:46px" }, [
+        el("button", { class: "btn ghost", style: "font-size:12px;padding:14px 26px", onclick: restart }, ["SUBMIT ANOTHER →"])
+      ]),
+      el("div", { style: "position:absolute;bottom:36px;left:28px;right:28px;border-top:1px solid #1C50DE;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px" }, [
+        el("span", { class: "micro" }, ["FOR COMMUNITY PURPOSES ONLY™"]),
+        el("span", { class: "micro" }, ["c. 2026"])
+      ])
+    ]);
+  }
+
+  // ===== Boot =====
+  rehydrate();
+  render();
+})();
+</script>
+</body>
+</html>

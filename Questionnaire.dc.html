@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    html, body { margin: 0; padding: 0; background: #F4F2EC; }
+    ::selection { background: #1C50DE; color: #F4F2EC; }
+    ::placeholder { color: rgba(28, 80, 222, 0.35); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1C50DE;position:relative">
+
+  <img src="uploads/CHASEBG.webp" alt="" style="position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:0">
+  <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:#F4F2EC;z-index:1;pointer-events:none;opacity:{{ veil }};transition:opacity 600ms ease"></div>
+
+  <header style="position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 28px;font-size:12px;font-weight:700;letter-spacing:0.18em">
+    <div>STREETECONOMICS®</div>
+    <div>{{ headerRight }}</div>
+  </header>
+
+  <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+    <main data-screen-label="Intro" style="position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:110px 28px 92px;box-sizing:border-box">
+      <span style="position:absolute;top:74px;left:28px;font-size:12px;font-weight:700">✕</span>
+      <span style="position:absolute;top:74px;right:28px;font-size:12px;font-weight:700">✕</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:36px">
+        <div style="max-width:780px">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.18em;margin-bottom:20px">SECTION 00 — “INTRODUCTION”</div>
+          <h1 style="margin:0;font-size:clamp(42px,7.5vw,94px);line-height:0.96;letter-spacing:-0.01em;font-weight:700;text-wrap:balance">“THE QUESTIONNAIRE”</h1>
+          <p style="margin:24px 0 0;font-size:12px;font-weight:700;letter-spacing:0.18em">APPROX. 13 QUESTIONS — 4 MIN — c. 2026</p>
+        </div>
+        <button onClick="{{ start }}" style="appearance:none;border:1px solid #1C50DE;background:#1C50DE;color:#F4F2EC;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:0.18em;padding:18px 34px;cursor:pointer;border-radius:0;display:flex;align-items:center;gap:18px" style-hover="background:transparent;color:#1C50DE">START <span>→</span></button>
+      </div>
+      <div style="margin-top:64px;border-top:1px solid #1C50DE;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:10px;font-weight:700;letter-spacing:0.2em;opacity:0.7">
+        <span>FOR COMMUNITY PURPOSES ONLY™</span>
+        <span>N.Y.C. — EVERYWHERE</span>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+    <main data-screen-label="Form" style="position:relative;z-index:10;padding:120px 28px 200px;box-sizing:border-box;max-width:940px;margin:0 auto">
+      <div style="display:flex;flex-direction:column;gap:110px">
+        <sc-for list="{{ visibleSections }}" as="sec" hint-placeholder-count="1">
+          <section style="display:flex;flex-direction:column;gap:48px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #1C50DE;padding-top:14px;font-size:12px;font-weight:700;letter-spacing:0.18em">
+              <span>SECTION {{ sec.n }}</span>
+              <span>“{{ sec.title }}”</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:80px">
+              <sc-for list="{{ sec.qs }}" as="q" hint-placeholder-count="1">
+                <div style="display:flex;flex-direction:column;gap:22px">
+                  <div style="display:flex;gap:18px;align-items:baseline;font-size:12px;font-weight:700;letter-spacing:0.18em">
+                    <span>{{ q.num }}</span>
+                    <span style="opacity:0.75">{{ q.reqMark }}</span>
+                  </div>
+                  <h2 style="margin:0;font-size:clamp(24px,3.6vw,42px);line-height:1.1;font-weight:700;letter-spacing:-0.005em;text-wrap:pretty;max-width:820px">“{{ q.label }}”</h2>
+                  <sc-if value="{{ q.hasNote }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;opacity:0.6">[ {{ q.note }} ]</div>
+                  </sc-if>
+                  <sc-if value="{{ q.isTextarea }}" hint-placeholder-val="{{ true }}">
+                    <textarea rows="3" placeholder="{{ q.ph }}" value="{{ q.value }}" onChange="{{ q.onChange }}" onKeyDown="{{ q.onKeyDown }}" style="width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px solid #1C50DE;color:#1C50DE;font-family:inherit;font-size:clamp(18px,2.2vw,24px);line-height:1.45;padding:8px 0 14px;resize:none;outline:none;border-radius:0" style-focus="box-shadow:0 1px 0 #1C50DE"></textarea>
+                  </sc-if>
+                  <sc-if value="{{ q.isInput }}" hint-placeholder-val="{{ false }}">
+                    <input type="{{ q.inputType }}" placeholder="{{ q.ph }}" value="{{ q.value }}" onChange="{{ q.onChange }}" onKeyDown="{{ q.onKeyDown }}" style="width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px solid #1C50DE;color:#1C50DE;font-family:inherit;font-size:clamp(18px,2.2vw,24px);padding:8px 0 14px;outline:none;border-radius:0" style-focus="box-shadow:0 1px 0 #1C50DE">
+                  </sc-if>
+                  <sc-if value="{{ q.isChoice }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;gap:10px;max-width:680px;margin-top:6px">
+                      <sc-for list="{{ q.opts }}" as="opt" hint-placeholder-count="2">
+                        <button onClick="{{ opt.onClick }}" style="appearance:none;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;padding:17px 20px;border:1px solid #1C50DE;background:{{ opt.bg }};color:{{ opt.fg }};font-family:inherit;font-size:13px;font-weight:700;letter-spacing:0.14em;text-align:left;cursor:pointer;border-radius:0;transition:background 120ms ease,color 120ms ease" style-hover="background:{{ opt.hoverBg }}">
+                          <span style="display:flex;gap:16px;align-items:baseline"><span style="font-size:11px;opacity:0.65">{{ opt.prefix }}</span><span>{{ opt.label }}</span></span>
+                          <span style="font-size:13px">{{ opt.mark }}</span>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ q.hasExtra }}" hint-placeholder-val="{{ false }}">
+                    <div style="max-width:680px;margin-top:10px;display:flex;flex-direction:column;gap:10px">
+                      <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;opacity:0.6">[ {{ q.extraLabel }} ]</div>
+                      <input type="text" placeholder="{{ q.extraPh }}" value="{{ q.extraValue }}" onChange="{{ q.onExtraChange }}" onKeyDown="{{ q.onKeyDown }}" style="width:100%;box-sizing:border-box;background:transparent;border:none;border-bottom:1px solid #1C50DE;color:#1C50DE;font-family:inherit;font-size:clamp(16px,1.8vw,20px);padding:8px 0 12px;outline:none;border-radius:0" style-focus="box-shadow:0 1px 0 #1C50DE">
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ isScroll }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:110px;border-top:1px solid #1C50DE;padding-top:26px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.18em;opacity:0.75">{{ hint }}</span>
+          <button onClick="{{ nextClick }}" style="appearance:none;border:1px solid #1C50DE;background:#1C50DE;color:#F4F2EC;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:0.18em;padding:18px 34px;cursor:pointer;border-radius:0" style-hover="background:transparent;color:#1C50DE">SUBMIT →</button>
+        </div>
+      </sc-if>
+    </main>
+
+    <sc-if value="{{ isPaged }}" hint-placeholder-val="{{ true }}">
+      <footer style="position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(244,242,236,0.94);border-top:1px solid #1C50DE;backdrop-filter:blur(6px)">
+        <div style="height:7px;border-bottom:1px solid #1C50DE">
+          <div style="height:100%;width:{{ progress }};background:repeating-linear-gradient(-45deg,#1C50DE 0 8px,transparent 8px 16px);transition:width 300ms ease"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 28px">
+          <button onClick="{{ back }}" style="appearance:none;border:1px solid #1C50DE;background:transparent;color:#1C50DE;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:0.18em;padding:13px 22px;cursor:pointer;border-radius:0" style-hover="background:rgba(28,80,222,0.08)">← BACK</button>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.18em;opacity:0.75;text-align:center">{{ hint }}</span>
+          <button onClick="{{ nextClick }}" style="appearance:none;border:1px solid #1C50DE;background:#1C50DE;color:#F4F2EC;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:0.18em;padding:13px 26px;cursor:pointer;border-radius:0" style-hover="background:transparent;color:#1C50DE">{{ nextLabel }}</button>
+        </div>
+      </footer>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <main data-screen-label="Done" style="position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 28px;box-sizing:border-box;max-width:940px;margin:0 auto">
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.18em;margin-bottom:22px">{{ doneMeta }}</div>
+      <h1 style="margin:0;font-size:clamp(42px,7.5vw,94px);line-height:0.96;letter-spacing:-0.01em;font-weight:700">“THANK YOU.”</h1>
+      <p style="margin:26px 0 0;font-size:13px;font-weight:700;letter-spacing:0.18em;line-height:1.8;max-width:560px;text-wrap:pretty">YOUR ANSWERS WILL SHAPE WHAT GETS BUILT NEXT. SEAT DETAILS FOR THE SOLUTION WEBINAR TO FOLLOW.</p>
+      <div style="margin-top:46px">
+        <button onClick="{{ restart }}" style="appearance:none;border:1px solid #1C50DE;background:transparent;color:#1C50DE;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:0.18em;padding:14px 26px;cursor:pointer;border-radius:0" style-hover="background:rgba(28,80,222,0.08)">SUBMIT ANOTHER →</button>
+      </div>
+      <div style="position:absolute;bottom:36px;left:28px;right:28px;border-top:1px solid #1C50DE;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:10px;font-weight:700;letter-spacing:0.2em;opacity:0.7">
+        <span>FOR COMMUNITY PURPOSES ONLY™</span>
+        <span>c. 2026</span>
+      </div>
+    </main>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;flow&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;focus&quot;, &quot;sections&quot;, &quot;scroll&quot;], &quot;default&quot;: &quot;focus&quot;, &quot;tsType&quot;: &quot;\&quot;focus\&quot; | \&quot;sections\&quot; | \&quot;scroll\&quot;&quot; }
+}">
+class Component extends DCLogic {
+  state = { phase: "intro", step: 0, answers: {}, attempted: false, respNo: "" };
+
+  flowMode() {
+    const f = this.props.flow ?? "focus";
+    return ["focus", "sections", "scroll"].indexOf(f) >= 0 ? f : "focus";
+  }
+
+  data() {
+    return [
+      { n: "01", title: "YOU", qs: [
+        { id: "why", t: "textarea", label: "WHY DID YOU JOIN THIS COMMUNITY?", req: true },
+        { id: "where", t: "radio", label: "WHERE ARE YOU RIGHT NOW?", opts: ["RUNNING A BUSINESS", "BUILDING ONE RIGHT NOW", "PLANNING TO START", "HERE TO LEARN"], extra: { label: "WHAT ARE YOU BUILDING RIGHT NOW? — OPTIONAL", ph: "“IN YOUR OWN WORDS.”" } }
+      ]},
+      { n: "02", title: "YOUR WORLD", qs: [
+        { id: "building", t: "textarea", label: "WHAT ARE YOU BUILDING OR WORKING ON?" },
+        { id: "industry", t: "radio", label: "WHAT INDUSTRY OR SPACE?", opts: ["E-COMMERCE / RETAIL", "CONTENT / MEDIA", "AGENCY / SERVICES", "TECH / SOFTWARE", "REAL ESTATE", "FINANCE / TRADING", "HEALTH / FITNESS", "FOOD & BEVERAGE", "OTHER"], extra: { label: "NOT LISTED? — TYPE YOUR OWN", ph: "“YOUR INDUSTRY.”" } },
+        { id: "time", t: "textarea", label: "WHAT'S EATING MOST OF YOUR TIME RIGHT NOW?" },
+        { id: "bottleneck", t: "textarea", label: "WHAT'S THE ONE THING YOU WISH YOU COULD HAND OFF OR AUTOMATE?", req: true, note: "THE BOTTLENECK" }
+      ]},
+      { n: "03", title: "TOOLS", qs: [
+        { id: "ai", t: "radio", label: "DO YOU USE AI TODAY?", opts: ["YES", "NO"] },
+        { id: "ai_tools", t: "multi", label: "WHICH TOOLS?", note: "TAP ALL THAT APPLY", opts: ["CHATGPT", "CLAUDE", "GEMINI", "MIDJOURNEY", "PERPLEXITY", "COPILOT", "OTHER"], dep: "ai", val: "YES" },
+        { id: "ai_use", t: "textarea", label: "WHAT DO YOU USE IT FOR?", dep: "ai", val: "YES" },
+        { id: "ai_pay", t: "radio", label: "PAYING OR FREE TIER?", opts: ["PAYING", "FREE TIER"], dep: "ai", val: "YES" },
+        { id: "ai_stop", t: "textarea", label: "WHAT'S STOPPED YOU SO FAR?", dep: "ai", val: "NO" },
+        { id: "ai_stance", t: "radio", label: "CURIOUS OR SKEPTICAL?", opts: ["CURIOUS", "SKEPTICAL"], dep: "ai", val: "NO" },
+        { id: "ai_wish", t: "textarea", label: "ONE THING YOU'D WANT IT TO DO FOR YOU?", dep: "ai", val: "NO" }
+      ]},
+      { n: "04", title: "CONTENT", qs: [
+        { id: "content", t: "radio", label: "DO YOU CREATE CONTENT?", opts: ["YES", "NO"] },
+        { id: "dist", t: "multi", label: "WHERE DO YOU DISTRIBUTE?", note: "TAP ALL THAT APPLY", opts: ["INSTAGRAM", "TIKTOK", "YOUTUBE", "X / TWITTER", "LINKEDIN", "NEWSLETTER", "PODCAST", "OTHER"], dep: "content", val: "YES" },
+        { id: "hardest", t: "textarea", label: "HARDEST PART OF IT?", dep: "content", val: "YES" },
+        { id: "start", t: "radio", label: "WANT TO START?", opts: ["YES", "MAYBE", "NO"], dep: "content", val: "NO" }
+      ]},
+      { n: "05", title: "BEFORE YOU GO", qs: [
+        { id: "tried", t: "textarea", label: "WHAT HAVE YOU ALREADY TRIED THAT DIDN'T WORK?" },
+        { id: "solve", t: "radio", label: "IF WE SOLVED ONE BOTTLENECK FOR YOU, WOULD YOU RATHER —", opts: ["LEARN TO DO IT MYSELF", "HAVE SOMEONE BUILD IT FOR ME", "NOT SURE YET"] },
+        { id: "email", t: "email", label: "WANT THE RESULTS AND A SEAT AT THE SOLUTION WEBINAR?", note: "LEAVE YOUR EMAIL — OPTIONAL" }
+      ]}
+    ];
+  }
+
+  visibleSections(answers) {
+    return this.data()
+      .map(sec => Object.assign({}, sec, { qs: sec.qs.filter(q => !q.dep || answers[q.dep] === q.val) }))
+      .filter(sec => sec.qs.length > 0);
+  }
+
+  flat(answers) {
+    const out = [];
+    this.visibleSections(answers).forEach(sec => sec.qs.forEach(q => out.push({ q: q, sec: sec })));
+    return out;
+  }
+
+  setAnswer(id, val) {
+    this.setState(s => ({ answers: Object.assign({}, s.answers, { [id]: val }), attempted: false }));
+  }
+
+  pick(q, opt) {
+    if (q.t === "multi") {
+      this.setState(s => {
+        const cur = s.answers[q.id] || [];
+        const next = cur.indexOf(opt) >= 0 ? cur.filter(x => x !== opt) : cur.concat([opt]);
+        return { answers: Object.assign({}, s.answers, { [q.id]: next }), attempted: false };
+      });
+    } else {
+      const changed = this.state.answers[q.id] !== opt && !q.extra;
+      this.setState(s => ({ answers: Object.assign({}, s.answers, { [q.id]: opt }), attempted: false }), () => {
+        if (changed && this.flowMode() === "focus" && this.state.phase === "form") {
+          setTimeout(() => { if (this.state.phase === "form") this.next(); }, 320);
+        }
+      });
+    }
+  }
+
+  isEmpty(q) {
+    const v = this.state.answers[q.id];
+    if (q.t === "multi") return !v || v.length === 0;
+    return !v || !String(v).trim();
+  }
+
+  reqInvalid(qs) { return qs.some(q => q.req && this.isEmpty(q)); }
+
+  next() {
+    const m = this.flowMode();
+    const a = this.state.answers;
+    if (m === "focus") {
+      const list = this.flat(a);
+      const i = Math.min(this.state.step, list.length - 1);
+      const cur = list[i];
+      if (cur && cur.q.req && this.isEmpty(cur.q)) { this.setState({ attempted: true }); return; }
+      if (i >= list.length - 1) { this.finish(); }
+      else { this.setState({ step: i + 1, attempted: false }); window.scrollTo(0, 0); }
+    } else if (m === "sections") {
+      const secs = this.visibleSections(a);
+      const i = Math.min(this.state.step, secs.length - 1);
+      const cur = secs[i];
+      if (cur && this.reqInvalid(cur.qs)) { this.setState({ attempted: true }); return; }
+      if (i >= secs.length - 1) { this.finish(); }
+      else { this.setState({ step: i + 1, attempted: false }); window.scrollTo(0, 0); }
+    } else {
+      const all = this.flat(a).map(e => e.q);
+      if (this.reqInvalid(all)) { this.setState({ attempted: true }); return; }
+      this.finish();
+    }
+  }
+
+  back() {
+    if (this.state.step === 0) { this.setState({ phase: "intro", attempted: false }); }
+    else { this.setState(s => ({ step: s.step - 1, attempted: false })); }
+    window.scrollTo(0, 0);
+  }
+
+  finish() {
+    const n = "RESPONSE № " + String(Math.floor(1000 + Math.random() * 9000));
+    this.setState({ phase: "done", respNo: n });
+    window.scrollTo(0, 0);
+  }
+
+  vmQ(q, idx) {
+    const raw = this.state.answers[q.id];
+    const isChoice = q.t === "radio" || q.t === "multi";
+    return {
+      num: "Q." + String(idx + 1).padStart(2, "0"),
+      reqMark: q.req ? "✱ REQUIRED" : "",
+      label: q.label,
+      hasNote: !!q.note,
+      note: q.note || "",
+      isTextarea: q.t === "textarea",
+      isInput: q.t === "text" || q.t === "email",
+      isChoice: isChoice,
+      inputType: q.t === "email" ? "email" : "text",
+      ph: q.t === "email" ? "NAME@DOMAIN.COM" : "“TYPE YOUR ANSWER HERE.”",
+      value: isChoice ? "" : (raw || ""),
+      hasExtra: !!q.extra,
+      extraLabel: q.extra ? q.extra.label : "",
+      extraPh: q.extra ? q.extra.ph : "",
+      extraValue: this.state.answers[q.id + "_extra"] || "",
+      onExtraChange: (e) => this.setAnswer(q.id + "_extra", e.target.value),
+      onChange: (e) => this.setAnswer(q.id, e.target.value),
+      onKeyDown: (e) => {
+        if (e.key === "Enter" && !e.shiftKey && this.flowMode() === "focus") { e.preventDefault(); this.next(); }
+      },
+      opts: (q.opts || []).map((o, i) => {
+        const sel = q.t === "multi" ? (Array.isArray(raw) && raw.indexOf(o) >= 0) : raw === o;
+        return {
+          label: o,
+          prefix: q.t === "multi" ? (sel ? "■" : "□") : "( " + String.fromCharCode(65 + i) + " )",
+          mark: sel ? "✕" : "",
+          bg: sel ? "#1C50DE" : "transparent",
+          fg: sel ? "#F4F2EC" : "#1C50DE",
+          hoverBg: sel ? "#1C50DE" : "rgba(28,80,222,0.08)",
+          onClick: () => this.pick(q, o)
+        };
+      })
+    };
+  }
+
+  renderVals() {
+    const m = this.flowMode();
+    const { phase, step, answers, attempted, respNo } = this.state;
+    const secsAll = this.visibleSections(answers);
+    const flat = this.flat(answers);
+    const total = flat.length;
+    const numOf = (q) => flat.findIndex(e => e.q.id === q.id);
+
+    let visibleSections = [];
+    let progress = "0%";
+    let counter = "";
+    let nextLabel = "NEXT →";
+    let hint = "";
+
+    if (phase === "form") {
+      if (m === "focus") {
+        const i = Math.min(step, total - 1);
+        const cur = flat[i];
+        visibleSections = [{ n: cur.sec.n, title: cur.sec.title, qs: [this.vmQ(cur.q, i)] }];
+        progress = Math.round(((i + 1) / total) * 100) + "%";
+        counter = String(i + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0");
+        nextLabel = i >= total - 1 ? "SUBMIT →" : "NEXT →";
+        if (attempted) hint = "✱ REQUIRED — ANSWER TO CONTINUE";
+        else if (cur.q.t === "radio") hint = "SELECT ONE";
+        else if (cur.q.t === "multi") hint = "TAP ALL THAT APPLY";
+        else hint = "ENTER ↵ TO CONTINUE";
+      } else if (m === "sections") {
+        const i = Math.min(step, secsAll.length - 1);
+        const sec = secsAll[i];
+        visibleSections = [{ n: sec.n, title: sec.title, qs: sec.qs.map(q => this.vmQ(q, numOf(q))) }];
+        progress = Math.round(((i + 1) / secsAll.length) * 100) + "%";
+        counter = "SEC. " + String(i + 1).padStart(2, "0") + " / " + String(secsAll.length).padStart(2, "0");
+        nextLabel = i >= secsAll.length - 1 ? "SUBMIT →" : "NEXT →";
+        hint = attempted ? "✱ REQUIRED — ANSWER TO CONTINUE" : "";
+      } else {
+        visibleSections = secsAll.map(sec => ({ n: sec.n, title: sec.title, qs: sec.qs.map(q => this.vmQ(q, numOf(q))) }));
+        counter = String(total).padStart(2, "0") + " QUESTIONS";
+        hint = attempted ? "✱ REQUIRED QUESTIONS MISSING (Q.01 / BOTTLENECK)" : "✱ = REQUIRED";
+      }
+    }
+
+    const headerRight = phase === "intro" ? "“QUESTIONNAIRE” — c. 2026"
+      : phase === "done" ? "“COMPLETE”"
+      : counter;
+
+    const email = (answers.email || "").trim();
+    const doneMeta = respNo + (email ? " — RESULTS TO " + email.toUpperCase() : " — RECORDED");
+
+    return {
+      isIntro: phase === "intro",
+      isForm: phase === "form",
+      isDone: phase === "done",
+      isPaged: m !== "scroll",
+      isScroll: m === "scroll",
+      veil: phase === "intro" ? 0 : 0.91,
+      headerRight: headerRight,
+      visibleSections: visibleSections,
+      progress: progress,
+      nextLabel: nextLabel,
+      hint: hint,
+      doneMeta: doneMeta,
+      start: () => { this.setState({ phase: "form", step: 0, attempted: false }); window.scrollTo(0, 0); },
+      back: () => this.back(),
+      nextClick: () => this.next(),
+      restart: () => { this.setState({ phase: "intro", step: 0, answers: {}, attempted: false }); window.scrollTo(0, 0); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -27,8 +27,6 @@ const TEXT_FIELDS = {
   discord: "Discord Tag"
 };
 const SELECT_FIELDS = {
-  where: "Where Now",
-  industry: "Industry",
   ai: "Uses AI",
   ai_pay: "AI Pay Tier",
   ai_stance: "AI Stance",
@@ -37,6 +35,8 @@ const SELECT_FIELDS = {
   solve: "Qualifier"
 };
 const MULTI_FIELDS = {
+  where: "Where Now",
+  industry: "Industry",
   ai_tools: "AI Tools",
   dist: "Distribution"
 };
